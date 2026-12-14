@@ -1,0 +1,23 @@
+name: Keep Pixel Love Alive 24/7
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pixel-love-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping Pixel Love health endpoint (3x over 8m)
+        run: |
+          for i in 1 2 3; do
+            echo "Ping #$i at $(date -u)"
+            curl -fsS --max-time 45 https://pixel-love-miniapp.onrender.com/api/health
+            echo ""
+            if [ "$i" -lt 3 ]; then sleep 240; fi
+          done
